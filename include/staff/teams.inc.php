@@ -96,6 +96,9 @@ $qstr .= '&amp;order='.urlencode($order=='DESC' ? 'ASC' : 'DESC');
             $teams = Team::objects()
                 ->annotate(array(
                         'members_count'=>SqlAggregate::COUNT('members__staff', true),
+                        'isenabled' => SqlAggregate::SUM(SqlCase::N()
+                            ->when(new SqlExpr(new Q(['flags__hasbit' => Team::FLAG_ENABLED])), true),
+                            true),
                 ))
                 ->order_by(sprintf('%s%s',
                             strcasecmp($order, 'DESC') ? '' : '-',
